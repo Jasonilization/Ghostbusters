@@ -40,7 +40,19 @@ It intentionally leaves `.fseventsd`, `.Trashes` and `.Spotlight-V100`
 alone — those are normal per-volume system folders (and `.fseventsd` is
 what makes change-watching work at all).
 
-## Build & install
+## Install
+
+**Homebrew (recommended — no Gatekeeper prompts):**
+
+```bash
+brew install --cask jasonilization/tap/ghostbusters
+```
+
+**Or grab a release:** download `Ghostbusters-1.0.0.zip` from
+[Releases](https://github.com/Jasonilization/Ghostbusters/releases), unzip,
+drag to Applications, right-click → Open on first launch (ad-hoc signed).
+
+**Or build from source:**
 
 ```bash
 ./build.sh
