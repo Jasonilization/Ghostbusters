@@ -50,7 +50,19 @@ brew install --cask jasonilization/tap/ghostbusters
 
 **Or grab a release:** download `Ghostbusters-1.0.0.zip` from
 [Releases](https://github.com/Jasonilization/Ghostbusters/releases), unzip,
-drag to Applications, right-click → Open on first launch (ad-hoc signed).
+drag `Ghostbusters.app` to Applications.
+
+The app is ad-hoc signed, so macOS will block the first launch of a
+*downloaded* copy. Either approve it once via
+**System Settings → Privacy & Security → "Open Anyway"**, or skip that
+entirely with:
+
+```bash
+xattr -dr com.apple.quarantine ~/Applications/Ghostbusters.app
+```
+
+(Applies only to browser downloads — Homebrew installs don't get
+quarantined.)
 
 **Or build from source:**
 
