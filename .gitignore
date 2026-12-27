@@ -1,0 +1,7 @@
+# Build artifacts
+*.app
+.build/
+
+# macOS cruft (the very thing this app hunts)
+.DS_Store
+._*
