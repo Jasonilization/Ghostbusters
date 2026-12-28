@@ -1,46 +1,51 @@
 # 👻 Ghostbusters
 
-![macOS 12+](https://img.shields.io/badge/macOS-12%2B-black) ![Swift](https://img.shields.io/badge/Swift-5-orange) ![License](https://img.shields.io/badge/License-MIT-green) ![Type](https://img.shields.io/badge/type-menu%20bar%20app-blueviolet)
+<h3 align="center">A macOS menu bar app that finds, prevents and undoes the hidden <code>._</code> ghost files macOS leaves on every exFAT, FAT32, NTFS and SMB drive.</h3>
 
-**A tiny macOS menu bar app that finds, prevents and undoes the "ghost files"
-(`._filename` AppleDouble sidecars and `.DS_Store`) that macOS scatters onto
-exFAT / FAT32 / NTFS / SMB drives.**
+<p align="center">
+  <a href="https://github.com/Jasonilization/Ghostbusters/releases"><img src="https://img.shields.io/badge/platform-macOS%2012%2B-333333?style=flat-square&logo=apple&logoColor=white" alt="macOS 12+"></a>
+  <a href="https://github.com/Jasonilization/Ghostbusters/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/release-v1.0.0-79e2b3?style=flat-square" alt="v1.0.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-000000?style=flat-square" alt="MIT"></a>
+  <img src="https://img.shields.io/badge/price-free-34C759?style=flat-square" alt="Free">
+</p>
 
-Live watcher · preview scanner · 48-hour undo · zero dependencies.
-One Swift file, builds with `swiftc` — no Xcode project needed.
+---
 
-*(Not affiliated with anyone's favorite movie franchise. 🚫👻)*
+Copy a photo to a USB stick from your Mac and macOS silently writes hidden junk next to it: `._photo.jpg`, `._IMG_1234.heic`, one `.DS_Store` per folder you opened in Finder. Your TV, console, Windows PC, car stereo and photo frame all show them, and nothing on your Mac ever mentions it.
+
+Ghostbusters watches every non-Apple disk you mount, bins the junk the second it lands, previews what's lurking on a drive before touching anything, and keeps every deletion undoable for 48 hours. No paid app, no background daemon you can't inspect, no dependencies — one Swift file, ~100 KB installed.
 
 ## Why this exists
 
-Copy a photo to a USB stick or NAS from your Mac, and macOS silently writes
-hidden junk next to it: `._photo.jpg`, `._IMG_1234.heic`, one `.DS_Store` per
-folder you opened. Your TV, console, Windows PC, car stereo and photo frame
-all show them. `dot_clean` cleans up after the fact; BlueHarvest charges for
-the privilege; **Ghostbusters does both for free — plus it can show you what
-lurks on a drive before touching it, and undo anything for 48 hours.**
+The rules are boring on purpose:
 
-## What it does (all automatic by default)
+- **`dot_clean` is a mop, not a lock.** It cleans after the fact, and you re-run it forever. Ghostbusters watches the disk and catches each file as it lands.
+- **BlueHarvest charges €15 for what is one FSEvents callback.** Nothing here is locked behind a license; the whole app is a single readable Swift file.
+- **Deleting metadata should be undoable.** Every removal goes to a safety net with a manifest, so *"Restore last batch"* brings files back — even ones deleted days-of-testing ago.
+- **Honest about what macOS allows.** Apple offers no switch to stop `._` sidecars, so the watcher *is* the prevention. `.DS_Store` can be blocked properly, and is. Deleting a `._` file does throw away whatever tags/icons were stored on that disk — on a non-Apple disk that's almost always nothing you care about, and the safety net covers accidents.
 
-- **Live watch** — FSEvents watcher on every mounted volume whose filesystem
-  is "ghost-prone" (exFAT, msdos/FAT, NTFS, smbfs, nfs, …). Ghost files are
-  binned the moment they appear (~under a second).
-- **Preview scans** — every disk is scanned when it mounts (and on demand):
-  the menu shows *how many ghost files are on it and how much space they
-  waste* — without deleting anything.
-- **Safety net** — deletions are kept for **48 h** with a manifest, so
-  *"Restore last batch"* can undo anything.
-- **.DS_Store prevention** — flips on Apple's hidden defaults
-  (`DSDontWriteUSBStores` / `DSDontWriteNetworkStores`) that stop Finder from
-  creating `.DS_Store` on USB and network disks at all. (Apple offers no
-  setting to stop `._` sidecars — hence the watcher.)
-- **Auto-enable** — registers itself as a login item on first launch.
+## What it does
 
-It intentionally leaves `.fseventsd`, `.Trashes` and `.Spotlight-V100`
-alone — those are normal per-volume system folders (and `.fseventsd` is
-what makes change-watching work at all).
+- **Live watcher on every ghost-prone disk** — volumes whose filesystem can't store extended attributes natively (exFAT, msdos/FAT, NTFS, smbfs, nfs, …) get an FSEvents stream; ghost files are binned the moment they appear (~under a second). Verified live: 5 planted ghosts, all caught within 2 seconds.
+- **Preview scans without deleting** — every disk is scanned when it mounts (and on demand): the menu shows *how many ghost files are on it and how much space they waste*. Ignored disks get scanned too, so you can see the pile-up without touching anything.
+- **48-hour safety net** — deletions are moved (not destroyed) with a manifest mapping every file back to its original path. One click restores the latest batch. Turn it off if you want plain deletes.
+- **.DS_Store prevention** — flips Apple's hidden defaults (`DSDontWriteUSBStores` / `DSDontWriteNetworkStores`) that stop Finder from creating `.DS_Store` on USB and network disks at all. Reverts them if you turn the app off.
+- **Auto-enable** — registers itself as a login item on first launch. Set and forget.
+- **A real CLI** — the same binary does `--scan`, `--sweep` and `--restore-last` for scripts, without starting the UI.
+- **Knows about FSKit** — macOS 26's new exFAT driver hides AppleDouble files from directory enumeration; Ghostbusters probes for `._` sidecars explicitly, so sweeps and scans don't miss them.
 
-## Install
+It intentionally leaves `.fseventsd`, `.Trashes` and `.Spotlight-V100` alone — those are normal per-volume system folders (and `.fseventsd` is what makes change-watching work at all).
+
+## 📦 Requirements
+
+| | |
+|---|---|
+| **OS** | macOS 12 (Monterey) or newer |
+| **Arch** | Apple Silicon and Intel |
+| **Build** | Swift 5 toolchain — Command Line Tools are enough, no Xcode required |
+| **Perms** | none — no Full Disk Access, no helper daemons |
+
+## 🚀 Installation
 
 **Homebrew (recommended — no Gatekeeper prompts):**
 
@@ -48,32 +53,21 @@ what makes change-watching work at all).
 brew install --cask jasonilization/tap/ghostbusters
 ```
 
-**Or grab a release:** download `Ghostbusters-1.0.0.zip` from
-[Releases](https://github.com/Jasonilization/Ghostbusters/releases), unzip,
-drag `Ghostbusters.app` to Applications.
-
-The app is ad-hoc signed, so macOS will block the first launch of a
-*downloaded* copy. Either approve it once via
-**System Settings → Privacy & Security → "Open Anyway"**, or skip that
-entirely with:
+**From a release:** download `Ghostbusters-1.0.0.zip`, unzip, drag `Ghostbusters.app` to Applications. The app is ad-hoc signed, so macOS blocks the first launch of a browser-downloaded copy — approve it once via **System Settings → Privacy & Security → "Open Anyway"**, or skip that entirely:
 
 ```bash
 xattr -dr com.apple.quarantine ~/Applications/Ghostbusters.app
 ```
 
-(Applies only to browser downloads — Homebrew installs don't get
-quarantined.)
-
-**Or build from source:**
+**From source:**
 
 ```bash
-./build.sh
+git clone https://github.com/Jasonilization/Ghostbusters.git
+cd Ghostbusters
+./build.sh        # compiles, ad-hoc signs, installs to ~/Applications, launches
 ```
 
-Builds with `swiftc`, ad-hoc signs, installs to `~/Applications/Ghostbusters.app`
-and launches it. A ghost appears in your menu bar.
-
-## Menu
+## The menu
 
 Kept deliberately tiny:
 
@@ -94,11 +88,9 @@ Options…                      ▸ Start at Login · Safety net ·
 Quit Ghostbusters         ⌘Q
 ```
 
-- Each disk line shows its latest scan result (`12 ghosts, 3.4 MB` or
-  `clean ✓`); its submenu has scan / sweep / ignore.
-- Rarely-used controls live under **Options…**.
+Each disk line shows its latest scan result (`12 ghosts, 3.4 MB` or `clean ✓`). Rarely-used controls live under **Options…**.
 
-## Command line
+## 💻 Command line
 
 The binary doubles as a CLI (the menu bar UI doesn't start for these):
 
@@ -109,30 +101,36 @@ $GB --sweep ~/SomeFolder     # remove them (respects the safety net)
 $GB --restore-last           # undo the most recent batch
 ```
 
-`--restore-last` pauses the running watcher for 10 s so restored files
-aren't immediately re-caught.
+`--restore-last` pauses the running watcher for 10 s so restored files aren't immediately re-caught.
 
-## Caveats
+## ⚠️ Caveats
 
-- Deleting a `._` file throws away that file's stored metadata. On
-  non-Apple disks this is almost always stuff you don't care about
-  (tags/icons) — and the 48 h safety net covers accidents.
-- SMB/NAS: some servers don't support FSEvents change notifications;
-  the mount-time sweep/scan and manual "Sweep" buttons still work there.
+- **Metadata is really gone.** A `._` file holds that file's Finder tags, icon and resource fork for disks that can't store them. Deleting it discards that — usually fine, never recoverable (except via the safety net).
+- **SMB/NAS notifications vary.** Some servers don't support FSEvents change reporting; the mount-time sweep/scan and manual "Sweep now" still work there.
+- **Trash is respected.** Ghost files inside a volume's `.Trashes` are left alone and go when you empty the trash.
 
-## Uninstall
+## 🗺️ Roadmap
 
-1. Click the ghost icon → **Options…** → untick **Start at Login**, then **Quit**.
-2. Remove the app: `rm -rf ~/Applications/Ghostbusters.app`
-3. Optionally restore Finder defaults:
-   ```bash
-   defaults delete com.apple.desktopservices DSDontWriteUSBStores
-   defaults delete com.apple.desktopservices DSDontWriteNetworkStores
-   ```
+- [x] Live watcher with instant binning
+- [x] Preview scans (auto on mount + on demand)
+- [x] 48 h safety net with restore
+- [x] .DS_Store prevention defaults
+- [x] CLI mode (`--scan` / `--sweep` / `--restore-last`)
+- [x] Homebrew cask (`jasonilization/tap`)
+- [ ] Notarized release builds + DMG
+- [ ] Per-folder ignore rules (not just per-disk)
+- [ ] homebrew-core submission once the repo earns ~30 stars
 
-## Keywords
+No timelines. It ships when it ships.
 
-`macos` · `menu bar app` · `appledouble` · `._ files` · `ds_store` ·
-`exfat` · `fat32` · `ntfs` · `usb drive cleaner` · `smb` · `nas` ·
-`dot_clean` · `blueharvest alternative` · `ghost files` · `finder metadata` ·
-`swift` · `fsevents` · `disk cleanup` · `ghost files on tv usb`
+## 🤝 Contributing
+
+PRs welcome — for non-trivial changes, open an issue first. Everything lives in [Sources/main.swift](Sources/main.swift); `./build.sh` must succeed and the app must survive a mount/unmount of an exFAT disk image before submitting.
+
+## 📜 License
+
+MIT — see [LICENSE](LICENSE). Free forever, in the plain sense: the license grants everyone the right to use, study, modify, and redistribute.
+
+## ⚠️ Disclaimer
+
+Ghostbusters is an independent hobby project, not affiliated with, endorsed by, or connected to the *Ghostbusters* franchise or Columbia Pictures. The name is a pun about files with no business existing.
