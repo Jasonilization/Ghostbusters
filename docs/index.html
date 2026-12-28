@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ghostbusters — remove macOS ._ ghost files & .DS_Store from USB drives (free, open source)</title>
+<meta name="description" content="Free open-source macOS menu bar app that finds, prevents and undoes the hidden ._ AppleDouble ghost files and .DS_Store that macOS scatters onto exFAT, FAT32, NTFS and SMB drives. Live watcher, preview scanner, 48-hour undo. The free BlueHarvest / dot_clean alternative.">
+<meta name="keywords" content="macos ghost files, ._ files usb, appledouble, remove .DS_Store, exfat metadata, dot_clean alternative, blueharvest alternative free, mac menu bar app, hidden files on usb tv">
+<meta property="og:title" content="Ghostbusters — banish macOS ._ ghost files from your USB drives">
+<meta property="og:description" content="Free open-source menu bar app: live watcher, preview scanner, 48-hour undo. One Swift file, 100 KB, zero dependencies.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jasonilization.github.io/Ghostbusters/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👻</text></svg>">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; }
+  body { font: 16px/1.6 -apple-system, "SF Pro Text", Helvetica, sans-serif; background: #0d1117; color: #e6edf3; max-width: 780px; margin: 0 auto; padding: 48px 24px 80px; }
+  h1 { font-size: 44px; letter-spacing: -1px; }
+  h2 { font-size: 22px; margin: 40px 0 12px; color: #fff; }
+  p.lead { font-size: 19px; color: #9aa7b3; margin-top: 10px; }
+  code, pre { font-family: "SF Mono", ui-monospace, Menlo, monospace; }
+  code.inline { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 2px 7px; font-size: 14px; }
+  pre.cmd { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 14px 18px; margin: 12px 0 4px; overflow-x: auto; }
+  pre.cmd .p { color: #7ee787; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; margin: 26px 0; }
+  .btn { display: inline-block; padding: 11px 20px; border-radius: 10px; font-weight: 600; text-decoration: none; font-size: 15px; }
+  .btn.primary { background: #238636; color: #fff; }
+  .btn.ghost { border: 1px solid #30363d; color: #e6edf3; }
+  .btn:hover { filter: brightness(1.15); }
+  ul { padding-left: 22px; } li { margin: 7px 0; }
+  b { color: #fff; }
+  .small { color: #7d8590; font-size: 14px; }
+  footer { margin-top: 60px; border-top: 1px solid #21262d; padding-top: 20px; color: #7d8590; font-size: 14px; }
+  a { color: #58a6ff; }
+</style>
+</head>
+<body>
+
+<h1>👻 Ghostbusters</h1>
+<p class="lead">Free, open-source macOS menu bar app that finds, prevents and undoes the hidden <code class="inline">._</code> "ghost files" and <code class="inline">.DS_Store</code> junk macOS scatters onto exFAT, FAT32, NTFS and SMB drives.</p>
+
+<div class="cta">
+  <a class="btn primary" href="https://github.com/Jasonilization/Ghostbusters/releases/latest">Download v1.0.1</a>
+  <a class="btn ghost" href="https://github.com/Jasonilization/Ghostbusters">Source on GitHub</a>
+</div>
+
+<h2>Install with Homebrew</h2>
+<pre class="cmd"><span class="p">$</span> brew install --cask jasonilization/tap/ghostbusters</pre>
+<p class="small">No Gatekeeper prompts — Homebrew downloads aren't quarantined.</p>
+
+<h2>The problem it solves</h2>
+<p>Copy a photo from your Mac to a USB stick, SD card or NAS, and macOS secretly writes hidden sidecar files next to it — <code class="inline">._photo.jpg</code>, <code class="inline">._IMG_1234.heic</code>, one <code class="inline">.DS_Store</code> per folder. They're AppleDouble metadata: Finder tags, icons, resource forks that only macOS uses. Everyone <em>else</em> — your TV, PlayStation, Windows PC, car stereo, photo frame, NAS web UI — just sees clutter. Until you delete it by hand, forever.</p>
+
+<h2>What it does</h2>
+<ul>
+  <li><b>Live watcher</b> — catches ghost files the instant they land on a non-Apple disk (exFAT, FAT32, NTFS, SMB/NFS shares), within a second.</li>
+  <li><b>Preview scanner</b> — shows how many ghost files are on each drive and how much space they waste, without deleting anything.</li>
+  <li><b>48-hour undo</b> — every deletion goes to a safety net with a manifest; restore any batch with one click.</li>
+  <li><b>.DS_Store prevention</b> — flips Apple's hidden defaults so Finder stops creating them on USB and network disks at all.</li>
+  <li><b>One-click uninstall</b> — removes itself, its login item and every setting it touched. Disks are never touched.</li>
+  <li><b>CLI included</b> — <code class="inline">--scan</code>, <code class="inline">--sweep</code>, <code class="inline">--restore-last</code>.</li>
+</ul>
+
+<h2>Why not just use dot_clean?</h2>
+<p><code class="inline">dot_clean</code> is a mop, not a lock — you run it after the fact, forever. BlueHarvest does watch, but charges ~€15. Ghostbusters is the free, automatic, undoable, readable one: the entire app is a single Swift file you can audit in an afternoon.</p>
+
+<h2>Requirements</h2>
+<p class="small">macOS 12+ · Apple Silicon &amp; Intel · no Full Disk Access, no helper daemons · MIT licensed</p>
+
+<footer>
+  <p>👻 <b>Ghostbusters</b> — <a href="https://github.com/Jasonilization/Ghostbusters">GitHub</a> · <a href="https://github.com/Jasonilization/Ghostbusters/releases">Releases</a> · <a href="https://github.com/Jasonilization/Ghostbusters/issues">Issues</a></p>
+  <p>Independent hobby project. Not affiliated with the Ghostbusters franchise — the name is a pun about files.</p>
+</footer>
+
+</body>
+</html>
