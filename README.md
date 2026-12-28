@@ -29,7 +29,7 @@ A ghost appears in your menu bar. That's the whole install.
 <summary><strong>Or from a release zip / build from source</strong></summary>
 <br>
 
-Download `Ghostbusters-1.0.0.zip` from [Releases](https://github.com/Jasonilization/Ghostbusters/releases), unzip, drag `Ghostbusters.app` to Applications. The app is ad-hoc signed, so macOS blocks the first launch of a browser-downloaded copy — approve it once via **System Settings → Privacy & Security → "Open Anyway"**, or skip that entirely:
+Download `Ghostbusters-1.0.1.zip` from [Releases](https://github.com/Jasonilization/Ghostbusters/releases), unzip, drag `Ghostbusters.app` to Applications. The app is ad-hoc signed, so macOS blocks the first launch of a browser-downloaded copy — approve it once via **System Settings → Privacy & Security → "Open Anyway"**, or skip that entirely:
 
 ```bash
 xattr -dr com.apple.quarantine ~/Applications/Ghostbusters.app
@@ -149,6 +149,24 @@ $GB --restore-last           # undo the most recent batch
 - [ ] homebrew-core submission once the repo earns ~30 stars
 
 No timelines. It ships when it ships.
+
+</details>
+
+<details>
+<summary><strong>🗑️ Uninstall</strong></summary>
+<br>
+
+In the app: 👻 → **Options… → Uninstall Ghostbusters…** — one click quits the app and removes the login item, the Finder-default changes, the settings, the safety net and the app itself. Files on your disks are never touched.
+
+Manual, if you prefer doing it by hand:
+
+```bash
+# in the app first: Options… → untick Start at Login, then Quit
+rm -rf ~/Applications/Ghostbusters.app
+defaults delete com.apple.desktopservices DSDontWriteUSBStores 2>/dev/null
+defaults delete com.apple.desktopservices DSDontWriteNetworkStores 2>/dev/null
+rm -rf ~/Library/"Application Support"/Ghostbusters
+```
 
 </details>
 

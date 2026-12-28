@@ -932,6 +932,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         optAdd("Clean all disks now", action: #selector(cleanNow(_:)))
         optAdd("Clean a folder…", action: #selector(cleanFolder(_:)))
         optAdd("Open safety net folder", action: #selector(openBin(_:)))
+        opt.addItem(.separator())
+        optAdd("Uninstall Ghostbusters…", action: #selector(uninstallApp(_:)))
         options.submenu = opt
         menu.addItem(options)
 
@@ -1040,6 +1042,46 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func openBin(_ sender: NSMenuItem) {
         Config.ensureDirs()
         NSWorkspace.shared.open(Config.binRoot)
+    }
+
+    /// One-click removal: undoes everything the app ever changed, then the
+    /// app deletes itself after quitting. Files on disks are never touched.
+    @objc private func uninstallApp(_ sender: NSMenuItem) {
+        NSApplication.shared.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "Remove Ghostbusters?"
+        alert.informativeText = "This stops the watcher, restores the Finder defaults Ghostbusters changed, removes the login item, and deletes the app, its settings and its safety net (pending restorations are lost). Files on your disks are not touched."
+        alert.addButton(withTitle: "Remove & Quit")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+
+        // Undo system-facing changes while we're still alive.
+        if #available(macOS 13.0, *) {
+            try? SMAppService.mainApp.unregister()
+        }
+        VolumeManager.shared.applyDSStorePrevention(false)
+
+        // A detached cleanup waits for this process to exit, then removes
+        // preferences, support files and the app bundle itself.
+        let pid = ProcessInfo.processInfo.processIdentifier
+        let support = Config.supportDir.path
+        let bundle = Bundle.main.bundleURL.path
+        let tmp = FileManager.default.temporaryDirectory
+            .appendingPathComponent("ghostbusters-uninstall.sh")
+        let script = """
+        while kill -0 \(pid) 2>/dev/null; do sleep 0.2; done
+        /usr/bin/defaults delete local.ghostbusters.app 2>/dev/null || true
+        rm -rf '\(support)' '\(bundle)' '\(tmp.path)'
+        """
+        try? script.write(to: tmp, atomically: true, encoding: .utf8)
+
+        let cleanup = Process()
+        cleanup.executableURL = URL(fileURLWithPath: "/bin/bash")
+        cleanup.arguments = [tmp.path]
+        do { try cleanup.run() } catch { return }
+
+        NSApplication.shared.terminate(self)
     }
 }
 
