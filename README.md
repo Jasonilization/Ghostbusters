@@ -15,20 +15,41 @@ Copy a photo to a USB stick from your Mac and macOS silently writes hidden junk 
 
 Ghostbusters watches every non-Apple disk you mount, bins the junk the second it lands, previews what's lurking on a drive before touching anything, and keeps every deletion undoable for 48 hours. No paid app, no background daemon you can't inspect, no dependencies — one Swift file, ~100 KB installed.
 
-## Why this exists
+## 🚀 Install
 
-The rules are boring on purpose:
+**Homebrew (recommended — no Gatekeeper prompts):**
 
-- **`dot_clean` is a mop, not a lock.** It cleans after the fact, and you re-run it forever. Ghostbusters watches the disk and catches each file as it lands.
-- **BlueHarvest charges €15 for what is one FSEvents callback.** Nothing here is locked behind a license; the whole app is a single readable Swift file.
-- **Deleting metadata should be undoable.** Every removal goes to a safety net with a manifest, so *"Restore last batch"* brings files back — even ones deleted days-of-testing ago.
-- **Honest about what macOS allows.** Apple offers no switch to stop `._` sidecars, so the watcher *is* the prevention. `.DS_Store` can be blocked properly, and is. Deleting a `._` file does throw away whatever tags/icons were stored on that disk — on a non-Apple disk that's almost always nothing you care about, and the safety net covers accidents.
+```bash
+brew install --cask jasonilization/tap/ghostbusters
+```
+
+A ghost appears in your menu bar. That's the whole install.
+
+<details>
+<summary><strong>Or from a release zip / build from source</strong></summary>
+<br>
+
+Download `Ghostbusters-1.0.0.zip` from [Releases](https://github.com/Jasonilization/Ghostbusters/releases), unzip, drag `Ghostbusters.app` to Applications. The app is ad-hoc signed, so macOS blocks the first launch of a browser-downloaded copy — approve it once via **System Settings → Privacy & Security → "Open Anyway"**, or skip that entirely:
+
+```bash
+xattr -dr com.apple.quarantine ~/Applications/Ghostbusters.app
+```
+
+Or build from source (Swift 5 toolchain — Command Line Tools are enough, no Xcode required):
+
+```bash
+git clone https://github.com/Jasonilization/Ghostbusters.git
+cd Ghostbusters
+./build.sh        # compiles, ad-hoc signs, installs to ~/Applications, launches
+```
+
+</details>
 
 ## What it does
 
-- **Live watcher on every ghost-prone disk** — volumes whose filesystem can't store extended attributes natively (exFAT, msdos/FAT, NTFS, smbfs, nfs, …) get an FSEvents stream; ghost files are binned the moment they appear (~under a second). Verified live: 5 planted ghosts, all caught within 2 seconds.
+- **Live watcher on every ghost-prone disk** — volumes whose filesystem can't store extended attributes natively (exFAT, msdos/FAT, NTFS, smbfs, nfs, …) get an FSEvents stream; ghost files are binned the moment they appear (~under a second).
 - **Preview scans without deleting** — every disk is scanned when it mounts (and on demand): the menu shows *how many ghost files are on it and how much space they waste*. Ignored disks get scanned too, so you can see the pile-up without touching anything.
-- **48-hour safety net** — deletions are moved (not destroyed) with a manifest mapping every file back to its original path. One click restores the latest batch. Turn it off if you want plain deletes.
+- **48-hour safety net** — deletions are moved (not destroyed) with a manifest mapping every file back to its original path. One click restores the latest batch.
 - **.DS_Store prevention** — flips Apple's hidden defaults (`DSDontWriteUSBStores` / `DSDontWriteNetworkStores`) that stop Finder from creating `.DS_Store` on USB and network disks at all. Reverts them if you turn the app off.
 - **Auto-enable** — registers itself as a login item on first launch. Set and forget.
 - **A real CLI** — the same binary does `--scan`, `--sweep` and `--restore-last` for scripts, without starting the UI.
@@ -42,32 +63,25 @@ It intentionally leaves `.fseventsd`, `.Trashes` and `.Spotlight-V100` alone —
 |---|---|
 | **OS** | macOS 12 (Monterey) or newer |
 | **Arch** | Apple Silicon and Intel |
-| **Build** | Swift 5 toolchain — Command Line Tools are enough, no Xcode required |
+| **Build** | Swift 5 toolchain — CLT enough, no Xcode required |
 | **Perms** | none — no Full Disk Access, no helper daemons |
 
-## 🚀 Installation
+<details>
+<summary><strong>🧠 Why this exists</strong></summary>
+<br>
 
-**Homebrew (recommended — no Gatekeeper prompts):**
+The rules are boring on purpose:
 
-```bash
-brew install --cask jasonilization/tap/ghostbusters
-```
+- **`dot_clean` is a mop, not a lock.** It cleans after the fact, and you re-run it forever. Ghostbusters watches the disk and catches each file as it lands.
+- **BlueHarvest charges €15 for what is one FSEvents callback.** Nothing here is locked behind a license; the whole app is a single readable Swift file.
+- **Deleting metadata should be undoable.** Every removal goes to a safety net with a manifest, so *"Restore last batch"* brings files back.
+- **Honest about what macOS allows.** Apple offers no switch to stop `._` sidecars, so the watcher *is* the prevention. `.DS_Store` can be blocked properly, and is.
 
-**From a release:** download `Ghostbusters-1.0.0.zip`, unzip, drag `Ghostbusters.app` to Applications. The app is ad-hoc signed, so macOS blocks the first launch of a browser-downloaded copy — approve it once via **System Settings → Privacy & Security → "Open Anyway"**, or skip that entirely:
+</details>
 
-```bash
-xattr -dr com.apple.quarantine ~/Applications/Ghostbusters.app
-```
-
-**From source:**
-
-```bash
-git clone https://github.com/Jasonilization/Ghostbusters.git
-cd Ghostbusters
-./build.sh        # compiles, ad-hoc signs, installs to ~/Applications, launches
-```
-
-## The menu
+<details>
+<summary><strong>🖥️ The menu</strong></summary>
+<br>
 
 Kept deliberately tiny:
 
@@ -90,7 +104,11 @@ Quit Ghostbusters         ⌘Q
 
 Each disk line shows its latest scan result (`12 ghosts, 3.4 MB` or `clean ✓`). Rarely-used controls live under **Options…**.
 
-## 💻 Command line
+</details>
+
+<details>
+<summary><strong>💻 Command line</strong></summary>
+<br>
 
 The binary doubles as a CLI (the menu bar UI doesn't start for these):
 
@@ -103,13 +121,22 @@ $GB --restore-last           # undo the most recent batch
 
 `--restore-last` pauses the running watcher for 10 s so restored files aren't immediately re-caught.
 
-## ⚠️ Caveats
+</details>
+
+<details>
+<summary><strong>⚠️ Caveats</strong></summary>
+<br>
 
 - **Metadata is really gone.** A `._` file holds that file's Finder tags, icon and resource fork for disks that can't store them. Deleting it discards that — usually fine, never recoverable (except via the safety net).
 - **SMB/NAS notifications vary.** Some servers don't support FSEvents change reporting; the mount-time sweep/scan and manual "Sweep now" still work there.
 - **Trash is respected.** Ghost files inside a volume's `.Trashes` are left alone and go when you empty the trash.
+- It intentionally leaves `.fseventsd` and `.Spotlight-V100` alone — normal per-volume system folders (and `.fseventsd` is what makes change-watching work at all).
 
-## 🗺️ Roadmap
+</details>
+
+<details>
+<summary><strong>🗺️ Roadmap</strong></summary>
+<br>
 
 - [x] Live watcher with instant binning
 - [x] Preview scans (auto on mount + on demand)
@@ -122,6 +149,8 @@ $GB --restore-last           # undo the most recent batch
 - [ ] homebrew-core submission once the repo earns ~30 stars
 
 No timelines. It ships when it ships.
+
+</details>
 
 ## 🤝 Contributing
 
